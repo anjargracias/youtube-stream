@@ -1,0 +1,23 @@
+name: YouTube Live Stream
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 */6 * * *"  # restart tiap 6 jam
+
+jobs:
+  stream:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v3
+
+      - name: Install ffmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+
+      - name: Start streaming
+        run: |
+          ffmpeg -re -stream_loop -1 -i video.mp4 \
+          -c:v libx264 -preset veryfast -b:v 2500k \
+          -c:a aac -ar 44100 -b:a 128k \
+          -f flv rtmp://a.rtmp.youtube.com/live2/${{ secrets.YT_STREAM_KEY }}
